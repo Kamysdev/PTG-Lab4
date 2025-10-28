@@ -1,17 +1,14 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerRotation : MonoBehaviour
 {
-    [SerializeField][Range(0.1f, 3f)] private float sensitivity = 1f;
+    [SerializeField] [Range(0, 10)] private float rotationSpeed = 5f;
 
-    float y = 0f;
+    private float y = 0;
 
-    private void OnLook(InputValue value)
+    void Update()
     {
-        Debug.Log(value.Get<Vector2>().x + "Looking Left and Right");
-        
-        y += value.Get<Vector2>().x * sensitivity;
+        y += Input.GetAxis("Mouse X") * rotationSpeed; 
         transform.localRotation = Quaternion.Euler(0, y, 0);
     }
 }

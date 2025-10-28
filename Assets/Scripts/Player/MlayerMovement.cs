@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class MlayerMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] [Range(0, 10)] private float zMoveSpeed = 5f;
     [SerializeField] [Range(0, 10)] private float xMoveSpeed = 5f;
+
+    [SerializeField] public PlayerAnimation playerAnimation;
 
     private Rigidbody rb;
 
@@ -21,35 +23,26 @@ public class MlayerMovement : MonoBehaviour
         zV = new Vector3();
     }
 
-    private void OnMove(InputValue context)
-    {
-        moveDirection = context.Get<Vector3>();
-        Debug.Log(moveDirection);
-    }
-
     private void Update()
     {
-        moveDirection.x = moveDirection.x * xMoveSpeed;
-        moveDirection.z = moveDirection.z * zMoveSpeed; 
-        
-        moveDirection = transform.TransformDirection(moveDirection);
+        float moveX = Input.GetAxis("Horizontal");
+        float moveZ = Input.GetAxis("Vertical");
 
-        moveDirection.y = rb.linearVelocity.y;
+        xV = new Vector3(moveX, 0, 0);
+        zV = new Vector3(0, 0, moveZ);
 
-        rb.linearVelocity = moveDirection;
+        V = (xV + zV).normalized;
+
+
+        V.x *= xMoveSpeed;
+        V.z *= zMoveSpeed;
+
+        playerAnimation.SetAnimatorParam(V.x / xMoveSpeed, V.z / zMoveSpeed);
+
+        V = transform.TransformDirection(V);
+
+        V.y = rb.linearVelocity.y;
+
+        rb.linearVelocity = V;
     }
-
-    // private void LateUpdate()
-    // {
-    //     isGrounded = characterController.isGrounded;
-    //     characterController.Move(transform.TransformDirection(direction) * (moveSpeed * Time.deltaTime));
-
-    //     if (isGrounded && velocity.y < 0) 
-    //         velocity.y = 0;
-        
-    //     velocity.y += gravity * Time.deltaTime;
-
-    //     characterController.Move(velocity * Time.deltaTime);
-    // }
-
 }
